@@ -15,7 +15,7 @@ These accounts are created by the seed script (`npm run seed`).
 | Technician | `tech1@fixmate.com` | `Tech123` |
 | Customer | `customer1@fixmate.com` | `Customer123` |
 
-Adjust these values in `../New folder/scripts/seed.js` before seeding if you want different credentials.
+Adjust these values in the `accounts` array inside `../New folder/index.js` before seeding if you want different credentials.
 
 ## Key features
 
