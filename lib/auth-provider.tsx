@@ -1,0 +1,101 @@
+"use client"
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
+import { useRouter } from "next/navigation"
+
+import { API_BASE, clearToken, getToken, setToken } from "@/lib/api"
+import { signOut, useSession } from "@/lib/auth-client"
+import type { Role, User } from "@/types"
+
+type AuthContextValue = {
+  user: User | null
+  role: Role | null
+  token: string | null
+  isPending: boolean
+  ensureToken: () => Promise<string | null>
+  logout: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null)
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { data: session, isPending } = useSession()
+  const [token, setTokenState] = useState<string | null>(null)
+  const router = useRouter()
+
+  const user = (session?.user as User | undefined) ?? null
+
+  const ensureToken = useCallback(async () => {
+    const existing = getToken()
+    if (existing) {
+      setTokenState(existing)
+      return existing
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/auth/token`, {
+        credentials: "include",
+      })
+      if (!response.ok) return null
+
+      const data = (await response.json()) as { token: string }
+      setToken(data.token)
+      setTokenState(data.token)
+      return data.token
+    } catch {
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    // Defer state updates so a session change does not trigger cascading renders.
+    queueMicrotask(() => {
+      if (cancelled) return
+      if (user) {
+        void ensureToken()
+      } else if (!isPending) {
+        clearToken()
+        setTokenState(null)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [user, isPending, ensureToken])
+
+  const logout = useCallback(async () => {
+    await signOut()
+    clearToken()
+    setTokenState(null)
+    router.push("/")
+    router.refresh()
+  }, [router])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      role: user?.role ?? null,
+      token,
+      isPending,
+      ensureToken,
+      logout,
+    }),
+    [user, token, isPending, ensureToken, logout],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) throw new Error("useAuth must be used inside AuthProvider")
+  return context
+}
