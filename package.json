@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:server": "npm --prefix \"../New folder\" run dev",
+    "dev:server:local": "npm --prefix \"../New folder\" run dev:local",
     "start:server": "npm --prefix \"../New folder\" run start",
     "seed": "npm --prefix \"../New folder\" run seed",
     "build": "next build",

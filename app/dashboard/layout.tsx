@@ -12,7 +12,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { user, role, isPending } = useAuth()
+  const { user, role, isPending, signingOut } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -20,7 +20,7 @@ export default function DashboardLayout({
   const wrongRole = role ? segment !== "profile" && segment !== role : false
 
   useEffect(() => {
-    if (isPending) return
+    if (isPending || signingOut) return
 
     if (!user) {
       router.replace(`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`)
@@ -30,7 +30,11 @@ export default function DashboardLayout({
     if (!segment || (role && segment !== "profile" && segment !== role)) {
       router.replace(`/dashboard/${role ?? "customer"}`)
     }
-  }, [isPending, user, role, segment, pathname, router])
+  }, [isPending, signingOut, user, role, segment, pathname, router])
+
+  if (signingOut) {
+    return <GateSkeleton message="Signing you out…" />
+  }
 
   if (isPending || !user || !role || !segment || wrongRole) {
     return (

@@ -19,6 +19,7 @@ type AuthContextValue = {
   role: Role | null
   token: string | null
   isPending: boolean
+  signingOut: boolean
   ensureToken: () => Promise<string | null>
   logout: () => Promise<void>
 }
@@ -28,6 +29,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession()
   const [token, setTokenState] = useState<string | null>(null)
+  const [signingOut, setSigningOut] = useState(false)
   const router = useRouter()
 
   const user = (session?.user as User | undefined) ?? null
@@ -72,11 +74,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user, isPending, ensureToken])
 
   const logout = useCallback(async () => {
-    await signOut()
-    clearToken()
-    setTokenState(null)
-    router.push("/")
-    router.refresh()
+    // Flag prevents the dashboard guard from redirecting to /sign-in while
+    // signOut() clears the session and we navigate home.
+    setSigningOut(true)
+    try {
+      await signOut()
+    } finally {
+      clearToken()
+      setTokenState(null)
+      router.replace("/")
+      router.refresh()
+    }
   }, [router])
 
   const value = useMemo<AuthContextValue>(
@@ -85,10 +93,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role: user?.role ?? null,
       token,
       isPending,
+      signingOut,
       ensureToken,
       logout,
     }),
-    [user, token, isPending, ensureToken, logout],
+    [user, token, isPending, signingOut, ensureToken, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
