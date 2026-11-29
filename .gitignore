@@ -30,6 +30,11 @@ pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!../New folder/.env.example
+
+# Express backend lives next to this client
+../New folder/node_modules
 
 # vercel
 .vercel
