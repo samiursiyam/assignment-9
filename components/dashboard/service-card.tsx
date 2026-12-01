@@ -4,7 +4,7 @@ import { Thumbnail } from "@/components/dashboard/media"
 import { ApprovalBadge } from "@/components/dashboard/status-badge"
 import { formatMoney } from "@/components/dashboard/format"
 import type { Service } from "@/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function ServiceCard({
   service,
@@ -47,7 +47,7 @@ export function ServiceCard({
           {formatMoney(service.basePrice)}
         </span>
         <span className="text-muted-foreground">
-          {service.category} · {service.serviceMode}
+          {service.category} Â· {service.serviceMode}
         </span>
       </div>
 

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { UserRound, Wrench } from "lucide-react"
 
 import { initials } from "@/components/dashboard/format"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function Avatar({
   src,

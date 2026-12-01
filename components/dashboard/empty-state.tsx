@@ -2,7 +2,7 @@ import { Inbox, RotateCcw, TriangleAlert } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function EmptyState({
   icon: Icon = Inbox,

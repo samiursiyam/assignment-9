@@ -4,7 +4,7 @@ import { Toaster } from "sonner"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/lib/auth-provider"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { EmptyState } from "@/components/dashboard/empty-state"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export type DataTableColumn<T> = {
   key: string

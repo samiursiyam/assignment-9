@@ -4,7 +4,7 @@ import { PaymentBadge, StatusBadge } from "@/components/dashboard/status-badge"
 import { Thumbnail } from "@/components/dashboard/media"
 import { formatDate, formatMoney } from "@/components/dashboard/format"
 import { STATUS_LABELS, type Booking } from "@/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function BookingCard({
   booking,

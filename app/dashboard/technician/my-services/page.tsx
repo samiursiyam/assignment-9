@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-provider"
 import { api } from "@/lib/api"
 import type { ApprovalStatus, Service } from "@/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 type ServiceFilter = "all" | ApprovalStatus
 
@@ -108,7 +108,7 @@ export default function MyServicesPage() {
   const updateService = async (payload: Partial<Service>) => {
     if (!editing) return
     await api.services.update(editing.id, payload)
-    toast.success("Service updated — waiting for admin approval again.")
+    toast.success("Service updated â€” waiting for admin approval again.")
     setEditing(null)
     reload()
   }

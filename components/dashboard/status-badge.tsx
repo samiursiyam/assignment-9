@@ -4,7 +4,7 @@ import type {
   PaymentStatus,
 } from "@/types"
 import { STATUS_LABELS } from "@/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const base =
   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] leading-none font-semibold whitespace-nowrap ring-1 ring-inset"

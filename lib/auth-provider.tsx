@@ -10,7 +10,7 @@ import {
 } from "react"
 import { useRouter } from "next/navigation"
 
-import { API_BASE, clearToken, getToken, setToken } from "@/lib/api"
+import { clearToken, getToken, setToken } from "@/lib/api"
 import { signOut, useSession } from "@/lib/auth-client"
 import type { Role, User } from "@/types"
 
@@ -42,7 +42,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/auth/token`, {
+      // Session cookie is issued by this Next.js app, so request the JWT here.
+      const response = await fetch("/api/auth/token", {
         credentials: "include",
       })
       if (!response.ok) return null

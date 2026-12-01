@@ -30,7 +30,7 @@ import { RoleBadge } from "@/components/dashboard/status-badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-provider"
 import type { Role } from "@/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 type NavItem = { href: string; label: string; icon: LucideIcon }
 
@@ -191,7 +191,7 @@ function SidebarFooter({
       >
         <LogOut className="size-4.5" aria-hidden="true" />
         <span className={cn(collapsed && "lg:hidden")}>
-          {signingOut ? "Signing out…" : "Sign out"}
+          {signingOut ? "Signing outâ€¦" : "Sign out"}
         </span>
       </Button>
     </div>

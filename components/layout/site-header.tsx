@@ -7,7 +7,7 @@ import { useState } from "react"
 
 import { Brand } from "@/components/layout/brand"
 import { useAuth } from "@/lib/auth-provider"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import type { Role } from "@/types"
 
 const links = [

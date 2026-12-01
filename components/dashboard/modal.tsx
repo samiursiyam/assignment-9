@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function Modal({
   open,

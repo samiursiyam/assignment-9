@@ -5,7 +5,7 @@ import { ImagePlus } from "lucide-react"
 
 import { Field } from "@/components/dashboard/form"
 import { Thumbnail } from "@/components/dashboard/media"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function UploadField({
   id,

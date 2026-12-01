@@ -8,7 +8,7 @@ import { toast } from "sonner"
 
 import { useAuth } from "@/lib/auth-provider"
 import { signUp } from "@/lib/auth-client"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const fieldClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"

@@ -1,6 +1,6 @@
 import { LoaderCircle } from "lucide-react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export function Skeleton({
   className,
@@ -98,7 +98,7 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   )
 }
 
-export function GateSkeleton({ message = "Preparing your workspace…" }: { message?: string }) {
+export function GateSkeleton({ message = "Preparing your workspaceâ€¦" }: { message?: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-muted-foreground">
       <LoaderCircle className="size-7 animate-spin text-primary" aria-hidden="true" />
