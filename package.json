@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "cross-env MONGODB_URI=mongodb://127.0.0.1:27017/fixmate next dev",
     "dev:server": "npm --prefix \"../New folder\" run dev",
     "dev:server:local": "npm --prefix \"../New folder\" run dev:local",
     "start:server": "npm --prefix \"../New folder\" run start",
@@ -39,6 +40,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prettier": "^3.10.1",
