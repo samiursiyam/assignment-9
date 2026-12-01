@@ -18,6 +18,12 @@ const dashboardPath: Record<Role, string> = {
   admin: "/dashboard/admin",
 }
 
+const DEMO_ACCOUNTS: Array<{ label: string; email: string; password: string; role: Role }> = [
+  { label: "Admin", email: "admin@gmail.com", password: "123456", role: "admin" },
+  { label: "Technician", email: "rahim@fixmate.com", password: "123456", role: "technician" },
+  { label: "Customer", email: "customer@gmail.com", password: "123456", role: "customer" },
+]
+
 export function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -26,6 +32,7 @@ export function SignInForm() {
   const [password, setPassword] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
+  const [demoLoading, setDemoLoading] = useState<string | null>(null)
 
   const rawCallback = searchParams.get("callbackUrl")
   const callbackUrl =
@@ -49,28 +56,46 @@ export function SignInForm() {
     return Object.keys(next).length === 0
   }
 
+  async function performSignIn(nextEmail: string, nextPassword: string) {
+    const result = await signIn.email({ email: nextEmail, password: nextPassword })
+    if (result.error) {
+      toast.error(result.error.message ?? "Invalid email or password")
+      return
+    }
+
+    toast.success("Welcome back!")
+    await ensureToken()
+    const signedInRole =
+      (result.data?.user as { role?: Role } | undefined)?.role ?? role
+    router.push(callbackUrl ?? dashboardPath[signedInRole ?? "customer"])
+    router.refresh()
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!validate()) return
 
     setLoading(true)
     try {
-      const result = await signIn.email({ email, password })
-      if (result.error) {
-        toast.error(result.error.message ?? "Invalid email or password")
-        return
-      }
-
-      toast.success("Welcome back!")
-      await ensureToken()
-      const signedInRole =
-        (result.data?.user as { role?: Role } | undefined)?.role ?? role
-      router.push(callbackUrl ?? dashboardPath[signedInRole ?? "customer"])
-      router.refresh()
+      await performSignIn(email, password)
     } catch {
       toast.error("Could not sign in. Please try again.")
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleDemoLogin(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setErrors({})
+    setEmail(account.email)
+    setPassword(account.password)
+    setDemoLoading(account.email)
+    try {
+      await performSignIn(account.email, account.password)
+    } catch {
+      toast.error("Could not sign in. Please try again.")
+    } finally {
+      setDemoLoading(null)
     }
   }
 
@@ -81,6 +106,8 @@ export function SignInForm() {
       </div>
     )
   }
+
+  const busy = loading || demoLoading !== null
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm">
@@ -124,12 +151,45 @@ export function SignInForm() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={busy}
           className="w-full rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign In"}
         </button>
       </form>
+
+      <div className="mt-6 rounded-xl border border-border bg-muted/30 p-4">
+        <p className="text-sm font-semibold">Demo credentials</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Click Use to sign in instantly as that role.
+        </p>
+        <div className="mt-3 space-y-2">
+          {DEMO_ACCOUNTS.map((account) => {
+            const active = demoLoading === account.email
+            return (
+              <div
+                key={account.email}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{account.label}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {account.email} / {account.password}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleDemoLogin(account)}
+                  className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-100 disabled:opacity-60 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950"
+                >
+                  {active ? "Signing in..." : "Use"}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      </div>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         New to FixMate?{" "}
