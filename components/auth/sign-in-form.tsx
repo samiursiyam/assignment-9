@@ -2,11 +2,11 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
+import { authClient } from "@/lib/auth-client"
 import { useAuth } from "@/lib/auth-provider"
-import { signIn } from "@/lib/auth-client"
 import type { Role } from "@/types"
 
 const fieldClass =
@@ -27,12 +27,13 @@ const DEMO_ACCOUNTS: Array<{ label: string; email: string; password: string; rol
 export function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user, role, isPending, ensureToken } = useAuth()
+  const { user, isPending, refreshSession } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [demoLoading, setDemoLoading] = useState<string | null>(null)
+  const redirecting = useRef(false)
 
   const rawCallback = searchParams.get("callbackUrl")
   const callbackUrl =
@@ -41,9 +42,16 @@ export function SignInForm() {
       : null
 
   useEffect(() => {
-    if (!isPending && user) {
-      router.replace(callbackUrl ?? dashboardPath[user.role ?? "customer"])
+    if (isPending) return
+
+    if (!user) {
+      redirecting.current = false
+      return
     }
+
+    if (redirecting.current) return
+    redirecting.current = true
+    router.replace(callbackUrl ?? dashboardPath[user.role ?? "customer"])
   }, [isPending, user, callbackUrl, router])
 
   function validate() {
@@ -57,18 +65,22 @@ export function SignInForm() {
   }
 
   async function performSignIn(nextEmail: string, nextPassword: string) {
-    const result = await signIn.email({ email: nextEmail, password: nextPassword })
-    if (result.error) {
-      toast.error(result.error.message ?? "Invalid email or password")
+    const { data, error } = await authClient.signIn.email({
+      email: nextEmail,
+      password: nextPassword,
+    })
+
+    if (error) {
+      toast.error(error.message ?? "Invalid email or password")
       return
     }
 
-    toast.success("Welcome back!")
-    await ensureToken()
-    const signedInRole =
-      (result.data?.user as { role?: Role } | undefined)?.role ?? role
-    router.push(callbackUrl ?? dashboardPath[signedInRole ?? "customer"])
-    router.refresh()
+    toast.success("Welcome back!", {
+      description: data?.user?.name ? `Signed in as ${data.user.name}` : undefined,
+    })
+
+    // The session effect above performs the single dashboard navigation.
+    await refreshSession()
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

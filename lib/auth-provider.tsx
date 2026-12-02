@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation"
 
 import { clearToken, getToken, setToken } from "@/lib/api"
-import { signOut, useSession } from "@/lib/auth-client"
+import { authClient, signOut, useSession } from "@/lib/auth-client"
 import type { Role, User } from "@/types"
 
 type AuthContextValue = {
@@ -21,18 +21,34 @@ type AuthContextValue = {
   isPending: boolean
   signingOut: boolean
   ensureToken: () => Promise<string | null>
+  refreshSession: () => Promise<User | null>
   logout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { data: session, isPending } = useSession()
+  const { data: session, isPending, refetch } = useSession()
+  const [sessionUser, setSessionUser] = useState<User | null>(null)
   const [token, setTokenState] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const router = useRouter()
 
-  const user = (session?.user as User | undefined) ?? null
+  const user = sessionUser ?? ((session?.user as User | undefined) ?? null)
+
+  useEffect(() => {
+    let cancelled = false
+    const nextUser = (session?.user as User | undefined) ?? null
+    queueMicrotask(() => {
+      if (cancelled) return
+      setSessionUser((current) =>
+        JSON.stringify(current) === JSON.stringify(nextUser) ? current : nextUser,
+      )
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [session])
 
   const ensureToken = useCallback(async () => {
     const existing = getToken()
@@ -56,6 +72,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return null
     }
   }, [])
+
+  const refreshSession = useCallback(async () => {
+    // Read the session directly so callers can navigate immediately after
+    // auth, without waiting for BetterAuth's deferred session signal.
+    const response = await authClient.getSession()
+    const nextUser = (response.data?.user as unknown as User | undefined) ?? null
+
+    setSessionUser(nextUser)
+    await refetch()
+
+    if (nextUser) {
+      await ensureToken()
+    } else {
+      clearToken()
+      setTokenState(null)
+    }
+
+    return nextUser
+  }, [refetch, ensureToken])
 
   useEffect(() => {
     let cancelled = false
@@ -96,9 +131,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isPending,
       signingOut,
       ensureToken,
+      refreshSession,
       logout,
     }),
-    [user, token, isPending, signingOut, ensureToken, logout],
+    [user, token, isPending, signingOut, ensureToken, refreshSession, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -123,10 +123,21 @@ export const api = {
     cancel(id: string) {
       return apiFetch<Booking>(`/bookings/${id}/cancel`, { method: "PATCH" })
     },
-    updateStatus(id: string, payload: { status: string; finalAmount?: number }) {
+    updateStatus(id: string, payload: { status: string }) {
       return apiFetch<Booking>(`/bookings/${id}/status`, {
         method: "PATCH",
         body: payload,
+      })
+    },
+    quote(id: string, payload: { amount: number; note?: string }) {
+      return apiFetch<Booking>(`/bookings/${id}/quote`, {
+        method: "PATCH",
+        body: payload,
+      })
+    },
+    acceptQuote(id: string) {
+      return apiFetch<Booking>(`/bookings/${id}/quote/accept`, {
+        method: "PATCH",
       })
     },
   },
@@ -169,6 +180,16 @@ export const api = {
     },
     bookings() {
       return apiFetch<Booking[]>("/admin/bookings")
+    },
+    setBookingApproval(
+      id: string,
+      status: "approved" | "rejected",
+      reason?: string,
+    ) {
+      return apiFetch<Booking>(`/admin/bookings/${id}/approval`, {
+        method: "PATCH",
+        body: { status, reason },
+      })
     },
     payments() {
       return apiFetch<PaymentRecord[]>("/admin/payments")

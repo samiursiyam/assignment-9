@@ -4,6 +4,7 @@ import { useCallback } from "react"
 import Link from "next/link"
 import {
   ArrowRight,
+  ClipboardList,
   Clock3,
   ShieldCheck,
   UserRoundPlus,
@@ -43,6 +44,7 @@ export default function AdminOverviewPage() {
   const { users, services, bookings } = data
   const technicians = users.filter((user) => user.role === "technician").length
   const pending = services.filter((service) => service.approvalStatus === "pending")
+  const pendingRequests = bookings.filter((booking) => booking.status === "requested")
   const recentUsers = [...users]
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, 5)
@@ -76,6 +78,13 @@ export default function AdminOverviewPage() {
           icon={Clock3}
           tone="amber"
           hint="Listings awaiting your review"
+        />
+        <StatCard
+          label="Requests to review"
+          value={pendingRequests.length}
+          icon={ClipboardList}
+          tone="indigo"
+          hint="Customer bookings waiting for approval"
         />
       </div>
 
@@ -163,6 +172,18 @@ export default function AdminOverviewPage() {
               <p className="text-xs text-muted-foreground">Completed</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {bookings.filter((booking) => booking.status === "completed").length}
+              </p>
+            </div>
+            <div className="rounded-xl bg-muted/45 p-4">
+              <p className="text-xs text-muted-foreground">In progress</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {bookings.filter((booking) => booking.status === "in-progress").length}
+              </p>
+            </div>
+            <div className="rounded-xl bg-muted/45 p-4">
+              <p className="text-xs text-muted-foreground">Awaiting review</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {pendingRequests.length}
               </p>
             </div>
           </div>

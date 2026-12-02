@@ -28,7 +28,7 @@ const steps = [
   {
     icon: Wrench,
     title: "Technician Fixes It",
-    text: "Track your job as it moves from accepted to in progress and completed.",
+    text: "Approve the quote, then track the job as it moves from accepted to in progress and completed.",
   },
   {
     icon: CreditCard,

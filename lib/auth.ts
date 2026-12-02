@@ -1,6 +1,20 @@
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { MongoClient } from "mongodb"
+import dns from "node:dns"
+
+// Some Windows/Node setups fail Atlas SRV lookups with ECONNREFUSED. Allow an
+// explicit resolver list via env without forcing it on every deployment.
+const dnsServers = process.env.MONGODB_DNS_SERVERS?.split(",")
+  .map((server) => server.trim())
+  .filter(Boolean)
+if (dnsServers?.length) {
+  try {
+    dns.setServers(dnsServers)
+  } catch {
+    // Ignore an invalid override and fall back to the system resolver.
+  }
+}
 
 /**
  * BetterAuth lives inside this Next.js app (app/api/auth/[...all]/route.ts).
@@ -15,16 +29,19 @@ function getMongoUri() {
   const explicit = process.env.MONGODB_URI?.trim()
   if (explicit) return explicit
 
-  const user = process.env.MONGODB_CLIENT?.trim()
-  const pass = process.env.MONGODB_PASS?.trim()
+  const user =
+    process.env.DB_USER?.trim() || process.env.MONGODB_CLIENT?.trim()
+  const pass =
+    process.env.DB_PASSWORD?.trim() || process.env.MONGODB_PASS?.trim()
+
   if (user && pass) {
     const protocol = process.env.MONGODB_PROTOCOL?.trim() || "mongodb+srv"
-    const host = process.env.MONGODB_HOST?.trim() || "cluster0.mongodb.net"
+    const host =
+      process.env.MONGODB_HOST?.trim() || "cluster0.vyznij5.mongodb.net"
     return `${protocol}://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}/${DB_NAME}?retryWrites=true&w=majority`
   }
 
-  // Local development fallback (e.g. `npm run dev:server:local` in the parent
-  // folder starts an in-memory MongoDB on 127.0.0.1:27017).
+  // Local development fallback (e.g. in-memory MongoDB on 127.0.0.1:27017).
   return `mongodb://127.0.0.1:27017/${DB_NAME}`
 }
 
@@ -45,6 +62,7 @@ const SIGNUP_ROLES = new Set(["customer", "technician"])
 export const auth = betterAuth({
   secret:
     process.env.BETTER_AUTH_SECRET ||
+    process.env.JWT_SECRET ||
     "dev-only-better-auth-secret-change-this-before-deployment",
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   trustedOrigins: [

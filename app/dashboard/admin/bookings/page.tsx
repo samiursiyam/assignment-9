@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import { CalendarDays } from "lucide-react"
+import { CalendarDays, Check, XCircle } from "lucide-react"
+import { toast } from "sonner"
 
 import { BookingCard } from "@/components/dashboard/booking-card"
 import { DataTable } from "@/components/dashboard/data-table"
@@ -9,15 +10,16 @@ import { EmptyState, ErrorState } from "@/components/dashboard/empty-state"
 import { FilterSelect } from "@/components/dashboard/filter-select"
 import { TableSkeleton } from "@/components/dashboard/loading"
 import { Thumbnail } from "@/components/dashboard/media"
+import { Modal } from "@/components/dashboard/modal"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/dashboard/panel"
 import { PaymentBadge, StatusBadge } from "@/components/dashboard/status-badge"
 import { useAsyncData } from "@/components/dashboard/use-async-data"
-import { formatDate, formatMoney } from "@/components/dashboard/format"
+import { errorMessage, formatDate, formatMoney } from "@/components/dashboard/format"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-provider"
 import { api } from "@/lib/api"
-import { STATUS_LABELS, type BookingStatus } from "@/types"
+import { STATUS_LABELS, type Booking, type BookingStatus } from "@/types"
 
 type BookingFilter = "all" | BookingStatus
 
@@ -38,6 +40,8 @@ export default function AdminBookingsPage() {
   const { data: bookings, loading, error, reload } = useAsyncData(load)
 
   const [filter, setFilter] = useState<BookingFilter>("all")
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [rejectTarget, setRejectTarget] = useState<Booking | null>(null)
 
   const visible = useMemo(
     () =>
@@ -47,15 +51,66 @@ export default function AdminBookingsPage() {
     [bookings, filter],
   )
 
+  const review = async (booking: Booking, status: "approved" | "rejected") => {
+    setBusyId(booking.id)
+    try {
+      await api.admin.setBookingApproval(booking.id, status)
+      toast.success(
+        status === "approved"
+          ? "Request approved. The technician can now send a quote."
+          : "Request rejected.",
+      )
+      setRejectTarget(null)
+      reload()
+      return true
+    } catch (reason) {
+      toast.error(errorMessage(reason))
+      return false
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const actionsFor = (booking: Booking) => {
+    if (booking.status !== "requested") {
+      return <span className="text-xs text-muted-foreground">—</span>
+    }
+    const busy = busyId === booking.id
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={busy}
+          onClick={() => void review(booking, "approved")}
+        >
+          <Check className="size-3.5" aria-hidden="true" />
+          Approve
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="destructive"
+          disabled={busy}
+          onClick={() => setRejectTarget(booking)}
+        >
+          <XCircle className="size-3.5" aria-hidden="true" />
+          Reject
+        </Button>
+      </div>
+    )
+  }
+
   if (loading) return <TableSkeleton />
-  if (error || !bookings) return <ErrorState message={error ?? undefined} onRetry={reload} />
+  if (error || !bookings)
+    return <ErrorState message={error ?? undefined} onRetry={reload} />
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Admin workspace"
         title="Bookings"
-        description="A read-only view of every request moving through FixMate."
+        description="Approve new customer requests, then track every job through quote, work and payment."
       />
 
       <Panel
@@ -113,10 +168,10 @@ export default function AdminBookingsPage() {
             },
             {
               key: "amount",
-              header: "Final amount",
+              header: "Quote",
               cell: (booking) => (
                 <span className="font-medium tabular-nums">
-                  {formatMoney(booking.finalAmount)}
+                  {formatMoney(booking.finalAmount || booking.basePrice)}
                 </span>
               ),
             },
@@ -129,6 +184,11 @@ export default function AdminBookingsPage() {
               key: "payment",
               header: "Payment",
               cell: (booking) => <PaymentBadge status={booking.paymentStatus} />,
+            },
+            {
+              key: "actions",
+              header: "Actions",
+              cell: (booking) => actionsFor(booking),
             },
           ]}
           empty={
@@ -152,10 +212,40 @@ export default function AdminBookingsPage() {
             )
           }
           mobileCard={(booking) => (
-            <BookingCard booking={booking} variant="admin" />
+            <BookingCard
+              booking={booking}
+              variant="admin"
+              showTimeline
+              actions={actionsFor(booking)}
+            />
           )}
         />
       </Panel>
+
+      <Modal
+        open={Boolean(rejectTarget)}
+        onClose={() => setRejectTarget(null)}
+        title="Reject this request?"
+        description="The customer will see the request as rejected and can submit a new one."
+        confirmLabel="Reject request"
+        tone="destructive"
+        busy={busyId === rejectTarget?.id}
+        onConfirm={async () => {
+          if (!rejectTarget) return
+          const ok = await review(rejectTarget, "rejected")
+          if (!ok) throw new Error("Reject failed")
+        }}
+      >
+        {rejectTarget ? (
+          <div className="rounded-xl bg-muted/50 p-4 text-sm">
+            <p className="font-semibold">{rejectTarget.serviceTitle}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {rejectTarget.customerName} ·{" "}
+              {formatDate(rejectTarget.preferredDate)}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   )
 }

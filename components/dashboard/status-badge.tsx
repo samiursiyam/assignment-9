@@ -11,8 +11,12 @@ const base =
 
 const bookingTones: Record<BookingStatus, string> = {
   requested: "bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-300",
-  accepted:
+  approved:
     "bg-indigo-500/10 text-indigo-700 ring-indigo-500/20 dark:text-indigo-300",
+  quoted:
+    "bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:text-violet-300",
+  "quote-accepted":
+    "bg-cyan-500/10 text-cyan-700 ring-cyan-500/20 dark:text-cyan-300",
   "in-progress":
     "bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-300",
   completed:

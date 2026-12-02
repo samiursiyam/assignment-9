@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import { CalendarDays, CreditCard, XCircle } from "lucide-react"
+import { CalendarDays, Check, CreditCard, XCircle } from "lucide-react"
 import { toast } from "sonner"
 
 import { BookingCard } from "@/components/dashboard/booking-card"
@@ -20,7 +20,12 @@ import { errorMessage, formatDate, formatMoney } from "@/components/dashboard/fo
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-provider"
 import { api } from "@/lib/api"
-import { STATUS_LABELS, type Booking, type BookingStatus } from "@/types"
+import {
+  CANCELLABLE_BOOKING_STATUSES,
+  STATUS_LABELS,
+  type Booking,
+  type BookingStatus,
+} from "@/types"
 
 type StatusFilter = "all" | BookingStatus
 
@@ -44,6 +49,7 @@ export default function CustomerBookingsPage() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const [payingId, setPayingId] = useState<string | null>(null)
+  const [acceptingId, setAcceptingId] = useState<string | null>(null)
 
   const visible = useMemo(
     () =>
@@ -65,6 +71,19 @@ export default function CustomerBookingsPage() {
       toast.error(errorMessage(reason))
     } finally {
       setCancelling(false)
+    }
+  }
+
+  const acceptQuote = async (booking: Booking) => {
+    setAcceptingId(booking.id)
+    try {
+      await api.bookings.acceptQuote(booking.id)
+      toast.success("Quote accepted. The technician can start work now.")
+      reload()
+    } catch (reason) {
+      toast.error(errorMessage(reason))
+    } finally {
+      setAcceptingId(null)
     }
   }
 
@@ -144,12 +163,12 @@ export default function CustomerBookingsPage() {
             },
             {
               key: "price",
-              header: "Base / final",
+              header: "Base / quote",
               cell: (booking) => (
                 <span className="tabular-nums">
                   {formatMoney(booking.basePrice)} /{" "}
                   <span className="font-medium text-primary">
-                    {formatMoney(booking.finalAmount)}
+                    {formatMoney(booking.finalAmount || booking.basePrice)}
                   </span>
                 </span>
               ),
@@ -168,8 +187,19 @@ export default function CustomerBookingsPage() {
               key: "actions",
               header: "Actions",
               cell: (booking) => (
-                <div className="flex items-center gap-2">
-                  {booking.status === "requested" ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {booking.status === "quoted" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={acceptingId === booking.id}
+                      onClick={() => void acceptQuote(booking)}
+                    >
+                      <Check className="size-3.5" aria-hidden="true" />
+                      {acceptingId === booking.id ? "Accepting…" : "Accept quote"}
+                    </Button>
+                  ) : null}
+                  {CANCELLABLE_BOOKING_STATUSES.includes(booking.status) ? (
                     <Button
                       type="button"
                       size="sm"
@@ -236,7 +266,20 @@ export default function CustomerBookingsPage() {
               showTimeline
               actions={
                 <>
-                  {booking.status === "requested" ? (
+                  {booking.status === "quoted" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={acceptingId === booking.id}
+                      onClick={() => void acceptQuote(booking)}
+                    >
+                      <Check className="size-3.5" aria-hidden="true" />
+                      {acceptingId === booking.id
+                        ? "Accepting…"
+                        : `Accept ${formatMoney(booking.finalAmount)} quote`}
+                    </Button>
+                  ) : null}
+                  {CANCELLABLE_BOOKING_STATUSES.includes(booking.status) ? (
                     <Button
                       type="button"
                       size="sm"

@@ -5,6 +5,7 @@ import Link from "next/link"
 import {
   ArrowRight,
   CircleCheck,
+  CircleDollarSign,
   ClipboardCheck,
   Clock3,
   Inbox,
@@ -46,6 +47,7 @@ export default function TechnicianOverviewPage() {
     (service) => service.approvalStatus === "pending",
   ).length
   const requests = bookings.filter((booking) => booking.status === "requested").length
+  const awaitingQuote = bookings.filter((booking) => booking.status === "approved").length
 
   return (
     <div className="space-y-6">
@@ -77,11 +79,11 @@ export default function TechnicianOverviewPage() {
           hint="Visible to customers"
         />
         <StatCard
-          label="Pending requests"
+          label="New requests"
           value={requests}
           icon={Inbox}
           tone="amber"
-          hint="Waiting for your response"
+          hint="Waiting for admin approval"
         />
       </div>
 
@@ -122,6 +124,13 @@ export default function TechnicianOverviewPage() {
                   Awaiting approval
                 </span>
                 <span className="font-semibold tabular-nums">{pendingApproval}</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-violet-500/8 px-4 py-3 text-sm">
+                <span className="flex items-center gap-2 font-medium">
+                  <CircleDollarSign className="size-4 text-violet-600" aria-hidden="true" />
+                  Quotes to send
+                </span>
+                <span className="font-semibold tabular-nums">{awaitingQuote}</span>
               </div>
             </div>
           </Panel>

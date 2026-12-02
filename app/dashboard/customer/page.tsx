@@ -22,8 +22,7 @@ import { StatCard } from "@/components/dashboard/stat-card"
 import { useAsyncData } from "@/components/dashboard/use-async-data"
 import { useAuth } from "@/lib/auth-provider"
 import { api } from "@/lib/api"
-
-const ACTIVE_STATUSES = ["requested", "accepted", "in-progress"] as const
+import { ACTIVE_BOOKING_STATUSES } from "@/types"
 
 export default function CustomerOverviewPage() {
   const { ensureToken } = useAuth()
@@ -37,7 +36,7 @@ export default function CustomerOverviewPage() {
   if (error || !bookings) return <ErrorState message={error ?? undefined} onRetry={reload} />
 
   const active = bookings.filter((booking) =>
-    (ACTIVE_STATUSES as readonly string[]).includes(booking.status),
+    ACTIVE_BOOKING_STATUSES.includes(booking.status),
   ).length
   const completed = bookings.filter((booking) => booking.status === "completed").length
 
@@ -68,7 +67,7 @@ export default function CustomerOverviewPage() {
           value={active}
           icon={CalendarCheck}
           tone="amber"
-          hint="Requested, accepted or in progress"
+          hint="Awaiting review, quote or work in progress"
         />
         <StatCard
           label="Completed jobs"

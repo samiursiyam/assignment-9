@@ -24,11 +24,17 @@ import type { ApprovalStatus, Service } from "@/types"
 type ApprovalFilter = "all" | ApprovalStatus
 
 const FILTERS: { value: ApprovalFilter; label: string }[] = [
+  { value: "all", label: "All services" },
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
-  { value: "all", label: "All services" },
 ]
+
+const STATUS_RANK: Record<ApprovalStatus, number> = {
+  pending: 0,
+  rejected: 1,
+  approved: 2,
+}
 
 export default function AdminServicesPage() {
   const { ensureToken } = useAuth()
@@ -38,15 +44,20 @@ export default function AdminServicesPage() {
   }, [ensureToken])
   const { data: services, loading, error, reload } = useAsyncData(load)
 
-  const [filter, setFilter] = useState<ApprovalFilter>("pending")
+  const [filter, setFilter] = useState<ApprovalFilter>("all")
   const [busyId, setBusyId] = useState<string | null>(null)
   const [rejectTarget, setRejectTarget] = useState<Service | null>(null)
 
   const visible = useMemo(
     () =>
-      (services ?? []).filter(
-        (service) => filter === "all" || service.approvalStatus === filter,
-      ),
+      (services ?? [])
+        .filter(
+          (service) => filter === "all" || service.approvalStatus === filter,
+        )
+        .sort(
+          (a, b) =>
+            STATUS_RANK[a.approvalStatus] - STATUS_RANK[b.approvalStatus],
+        ),
     [services, filter],
   )
 
@@ -85,21 +96,21 @@ export default function AdminServicesPage() {
       <Button
         type="button"
         size="sm"
-        disabled={busyId === service.id}
+        disabled={busyId === service.id || service.approvalStatus === "approved"}
         onClick={() => void setApproval(service, "approved")}
       >
         <Check className="size-3.5" aria-hidden="true" />
-        Approve
+        {service.approvalStatus === "approved" ? "Approved" : "Approve"}
       </Button>
       <Button
         type="button"
         size="sm"
         variant="destructive"
-        disabled={busyId === service.id}
+        disabled={busyId === service.id || service.approvalStatus === "rejected"}
         onClick={() => setRejectTarget(service)}
       >
         <X className="size-3.5" aria-hidden="true" />
-        Reject
+        {service.approvalStatus === "rejected" ? "Rejected" : "Reject"}
       </Button>
     </>
   )
@@ -182,14 +193,16 @@ export default function AdminServicesPage() {
                 title={`No ${filter} services`}
                 description="Choose a different approval status."
                 action={
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setFilter("pending")}
-                  >
-                    Show pending
-                  </Button>
+                  filter === "all" ? undefined : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setFilter("all")}
+                    >
+                      Show all services
+                    </Button>
+                  )
                 }
               />
             ) : (

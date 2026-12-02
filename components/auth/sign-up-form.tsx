@@ -6,28 +6,20 @@ import { Check, Wrench } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { authClient } from "@/lib/auth-client"
 import { useAuth } from "@/lib/auth-provider"
-import { signUp } from "@/lib/auth-client"
 import { cn } from "cn"
 
 const fieldClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
-type SignUpWithRole = (input: {
-  name: string
-  email: string
-  password: string
-  role: string
-}) => Promise<{ error: { message?: string } | null; data?: unknown }>
-
 export function SignUpForm() {
   const router = useRouter()
-  const { ensureToken } = useAuth()
+  const { refreshSession } = useAuth()
   const [role, setRole] = useState<"customer" | "technician">("customer")
   const [form, setForm] = useState({ name: "", email: "", password: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
-  const signUpWithRole = signUp.email as unknown as SignUpWithRole
 
   function validate() {
     const next: Record<string, string> = {}
@@ -50,24 +42,25 @@ export function SignUpForm() {
 
     setLoading(true)
     try {
-      const result = await signUpWithRole({
-        name: form.name,
+      const { data, error } = await authClient.signUp.email({
         email: form.email,
         password: form.password,
-        role,
+        name: form.name,
+        role, // custom additional field
+        callbackURL: "/dashboard",
       })
 
-      if (result.error) {
-        toast.error(result.error.message ?? "Could not create the account")
+      if (error) {
+        toast.error(error.message ?? "Could not create the account")
         return
       }
 
       toast.success("Account created!", {
         description: "Welcome to FixMate.",
       })
-      await ensureToken()
-      router.push(`/dashboard/${role}`)
-      router.refresh()
+
+      const refreshedUser = await refreshSession()
+      router.replace(`/dashboard/${refreshedUser?.role ?? data?.user?.role ?? role}`)
     } catch {
       toast.error("Something went wrong. Please try again.")
     } finally {

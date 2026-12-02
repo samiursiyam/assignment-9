@@ -4,10 +4,12 @@ export type ApprovalStatus = "pending" | "approved" | "rejected"
 
 export type BookingStatus =
   | "requested"
-  | "accepted"
-  | "rejected"
+  | "approved"
+  | "quoted"
+  | "quote-accepted"
   | "in-progress"
   | "completed"
+  | "rejected"
   | "cancelled"
 
 export type PaymentStatus = "unpaid" | "paid"
@@ -75,6 +77,14 @@ export interface Booking {
   paymentStatus: PaymentStatus
   createdAt: string
   statusHistory?: { status: BookingStatus; changedAt: string }[]
+  approvedBy?: string
+  approvedAt?: string
+  quoteNote?: string
+  quotedAt?: string
+  quoteAcceptedAt?: string
+  workStartedAt?: string
+  completedAt?: string
+  paidAt?: string
   rating?: number
   review?: string
 }
@@ -123,10 +133,29 @@ export const CATEGORIES: ServiceCategory[] = [
 ]
 
 export const STATUS_LABELS: Record<BookingStatus, string> = {
-  requested: "Requested",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  "in-progress": "In Progress",
+  requested: "Pending review",
+  approved: "Awaiting quote",
+  quoted: "Quote sent",
+  "quote-accepted": "Quote accepted",
+  "in-progress": "In progress",
   completed: "Completed",
+  rejected: "Rejected",
   cancelled: "Cancelled",
 }
+
+/** Statuses that still represent a live job (block a duplicate request). */
+export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = [
+  "requested",
+  "approved",
+  "quoted",
+  "quote-accepted",
+  "in-progress",
+]
+
+/** Statuses a customer may still cancel from. */
+export const CANCELLABLE_BOOKING_STATUSES: BookingStatus[] = [
+  "requested",
+  "approved",
+  "quoted",
+  "quote-accepted",
+]
