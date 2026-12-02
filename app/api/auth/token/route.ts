@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth"
 
 /**
  * Bridges the BetterAuth session (cookie) to a JWT for the Express API.
- * Uses the same JWT_SECRET as ../New folder/index.js so the backend can verify
+ * Uses the same JWT_SECRET as ../assignmet-server/index.js so the backend can verify
  * the token with its existing verifyToken / verifyRole middlewares.
  */
 export async function GET(request: Request) {

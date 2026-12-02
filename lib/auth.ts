@@ -37,7 +37,7 @@ function getMongoUri() {
   if (user && pass) {
     const protocol = process.env.MONGODB_PROTOCOL?.trim() || "mongodb+srv"
     const host =
-      process.env.MONGODB_HOST?.trim() || "cluster0.vyznij5.mongodb.net"
+      process.env.MONGODB_HOST?.trim() || "cluster0.mongodb.net"
     return `${protocol}://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}/${DB_NAME}?retryWrites=true&w=majority`
   }
 
