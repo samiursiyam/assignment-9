@@ -3,9 +3,7 @@ import { STATUS_LABELS, type Booking, type BookingStatus } from "@/types"
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
   requested: "#38bdf8",
-  approved: "#6366f1",
-  quoted: "#8b5cf6",
-  "quote-accepted": "#06b6d4",
+  accepted: "#6366f1",
   "in-progress": "#f59e0b",
   completed: "#10b981",
   rejected: "#f43f5e",
@@ -14,9 +12,7 @@ const STATUS_COLORS: Record<BookingStatus, string> = {
 
 const STATUS_ORDER: BookingStatus[] = [
   "requested",
-  "approved",
-  "quoted",
-  "quote-accepted",
+  "accepted",
   "in-progress",
   "completed",
   "rejected",

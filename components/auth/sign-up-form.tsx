@@ -16,7 +16,7 @@ const fieldClass =
 export function SignUpForm() {
   const router = useRouter()
   const { refreshSession } = useAuth()
-  const [role, setRole] = useState<"customer" | "technician">("customer")
+  const [role, setRole] = useState<"customer" | "technician" | "admin">("customer")
   const [form, setForm] = useState({ name: "", email: "", password: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -59,8 +59,10 @@ export function SignUpForm() {
         description: "Welcome to FixMate.",
       })
 
-      const refreshedUser = await refreshSession()
-      router.replace(`/dashboard/${refreshedUser?.role ?? data?.user?.role ?? role}`)
+      const refreshedUser = await refreshSession(
+        data?.user as unknown as Parameters<typeof refreshSession>[0],
+      )
+      router.replace(`/dashboard/${refreshedUser?.role ?? role}`)
     } catch {
       toast.error("Something went wrong. Please try again.")
     } finally {
@@ -72,17 +74,18 @@ export function SignUpForm() {
     <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm">
       <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Join FixMate as a customer or a technician.
+        Join FixMate as a customer, a technician, or an administrator.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
         <fieldset>
           <legend className="text-sm font-medium">I want to</legend>
-          <div className="mt-2 grid grid-cols-2 gap-3">
+          <div className="mt-2 grid gap-3 sm:grid-cols-3">
             {(
               [
                 { value: "customer", label: "Find repairs" },
                 { value: "technician", label: "Offer services" },
+                { value: "admin", label: "Manage platform" },
               ] as const
             ).map((option) => (
               <button

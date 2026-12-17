@@ -66,7 +66,7 @@ export function BookingCard({
           <dd className="mt-0.5 font-medium">{formatDate(booking.preferredDate)}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Base / quote</dt>
+          <dt className="text-muted-foreground">Base / final</dt>
           <dd className="mt-0.5 font-medium tabular-nums">
             {formatMoney(booking.basePrice)} /{" "}
             <span className="text-primary">
@@ -86,27 +86,6 @@ export function BookingCard({
         <p className="mt-4 line-clamp-2 rounded-xl bg-muted/45 px-3 py-2 text-xs text-muted-foreground">
           {booking.problemDescription}
         </p>
-      ) : null}
-
-      {["quoted", "quote-accepted", "in-progress", "completed"].includes(
-        booking.status,
-      ) && booking.finalAmount > 0 ? (
-        <div className="mt-3 rounded-xl border border-primary/15 bg-primary/5 px-3 py-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium">Technician quote</span>
-            <span className="font-semibold tabular-nums text-primary">
-              {formatMoney(booking.finalAmount)}
-            </span>
-          </div>
-          {booking.quoteNote ? (
-            <p className="mt-1 text-muted-foreground">{booking.quoteNote}</p>
-          ) : null}
-          {booking.status === "quoted" ? (
-            <p className="mt-1 font-medium text-violet-600 dark:text-violet-300">
-              Waiting for the customer to accept this quote.
-            </p>
-          ) : null}
-        </div>
       ) : null}
 
       {showTimeline && booking.statusHistory?.length ? (

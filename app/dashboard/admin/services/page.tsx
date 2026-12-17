@@ -71,8 +71,10 @@ export default function AdminServicesPage() {
           : "Service rejected.",
       )
       reload()
+      return true
     } catch (reason) {
       toast.error(errorMessage(reason))
+      return false
     } finally {
       setBusyId(null)
     }
@@ -80,12 +82,7 @@ export default function AdminServicesPage() {
 
   const rejectService = async () => {
     if (!rejectTarget) return
-    try {
-      await setApproval(rejectTarget, "rejected")
-      setRejectTarget(null)
-    } catch {
-      // setApproval already reports errors.
-    }
+    if (await setApproval(rejectTarget, "rejected")) setRejectTarget(null)
   }
 
   if (loading) return <TableSkeleton />

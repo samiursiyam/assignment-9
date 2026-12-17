@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from "react"
 import {
+  Check,
   CircleCheck,
-  CircleDollarSign,
   Inbox,
   Play,
-  Send,
+  XCircle,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -32,11 +32,9 @@ type RequestFilter = "all" | BookingStatus
 
 const FILTERS: { value: RequestFilter; label: string }[] = [
   { value: "all", label: "All requests" },
-  { value: "requested", label: "Pending review" },
-  { value: "approved", label: "Awaiting quote" },
-  { value: "quoted", label: "Quote sent" },
-  { value: "quote-accepted", label: "Quote accepted" },
-  { value: "in-progress", label: "In progress" },
+  { value: "requested", label: "Requested" },
+  { value: "accepted", label: "Accepted" },
+  { value: "in-progress", label: "In Progress" },
   { value: "completed", label: "Completed" },
   { value: "rejected", label: "Rejected" },
   { value: "cancelled", label: "Cancelled" },
@@ -52,10 +50,8 @@ export default function TechnicianRequestsPage() {
 
   const [filter, setFilter] = useState<RequestFilter>("all")
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [quoteTarget, setQuoteTarget] = useState<Booking | null>(null)
-  const [quoteAmount, setQuoteAmount] = useState("")
-  const [quoteNote, setQuoteNote] = useState("")
   const [completing, setCompleting] = useState<Booking | null>(null)
+  const [finalAmount, setFinalAmount] = useState("")
 
   const visible = useMemo(
     () =>
@@ -69,116 +65,80 @@ export default function TechnicianRequestsPage() {
     booking: Booking,
     status: BookingStatus,
     message: string,
+    amount?: number,
   ) => {
     setBusyId(booking.id)
     try {
-      await api.bookings.updateStatus(booking.id, { status })
-      toast.success(message)
-      reload()
-    } catch (reason) {
-      toast.error(errorMessage(reason))
-    } finally {
-      setBusyId(null)
-    }
-  }
-
-  const openQuote = (booking: Booking) => {
-    setQuoteAmount(
-      String(
-        booking.status === "quoted"
-          ? booking.finalAmount
-          : booking.basePrice || booking.finalAmount || "",
-      ),
-    )
-    setQuoteNote(booking.quoteNote ?? "")
-    setQuoteTarget(booking)
-  }
-
-  const sendQuote = async () => {
-    if (!quoteTarget) return
-    const amount = Number(quoteAmount)
-    if (!Number.isFinite(amount) || amount <= 0) {
-      toast.error("Enter a quote amount greater than 0.")
-      throw new Error("Invalid quote amount")
-    }
-
-    setBusyId(quoteTarget.id)
-    try {
-      await api.bookings.quote(quoteTarget.id, {
-        amount,
-        note: quoteNote.trim() || undefined,
+      await api.bookings.updateStatus(booking.id, {
+        status,
+        ...(amount !== undefined ? { finalAmount: amount } : {}),
       })
-      toast.success("Quote sent. The customer needs to accept it before work starts.")
-      setQuoteTarget(null)
-      setQuoteAmount("")
-      setQuoteNote("")
+      toast.success(message)
+      setCompleting(null)
+      setFinalAmount("")
       reload()
+      return true
     } catch (reason) {
       toast.error(errorMessage(reason))
-      throw reason
+      return false
     } finally {
       setBusyId(null)
     }
+  }
+
+  const openComplete = (booking: Booking) => {
+    setFinalAmount(String(booking.finalAmount || booking.basePrice || ""))
+    setCompleting(booking)
   }
 
   const completeRequest = async () => {
     if (!completing) return
-    setBusyId(completing.id)
-    try {
-      await api.bookings.updateStatus(completing.id, { status: "completed" })
-      toast.success("Job marked complete. The customer can pay now.")
-      setCompleting(null)
-      reload()
-    } catch (reason) {
-      toast.error(errorMessage(reason))
-      throw reason
-    } finally {
-      setBusyId(null)
+    const amount = Number(finalAmount)
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error("Enter a final amount greater than 0.")
+      throw new Error("Invalid final amount")
     }
+    const ok = await changeStatus(
+      completing,
+      "completed",
+      "Job marked complete. The customer can pay now.",
+      amount,
+    )
+    if (!ok) throw new Error("Complete failed")
   }
 
   const actionsFor = (booking: Booking) => {
     const busy = busyId === booking.id
     if (booking.status === "requested") {
       return (
-        <span className="text-xs text-muted-foreground">
-          Waiting for admin approval
-        </span>
-      )
-    }
-    if (booking.status === "approved") {
-      return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={busy}
-          onClick={() => openQuote(booking)}
-        >
-          <Send className="size-3.5" aria-hidden="true" />
-          Send quote
-        </Button>
-      )
-    }
-    if (booking.status === "quoted") {
-      return (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">
-            Waiting for customer to accept
-          </span>
           <Button
             type="button"
             size="sm"
-            variant="outline"
             disabled={busy}
-            onClick={() => openQuote(booking)}
+            onClick={() =>
+              void changeStatus(booking, "accepted", "Request accepted.")
+            }
           >
-            <CircleDollarSign className="size-3.5" aria-hidden="true" />
-            Revise quote
+            <Check className="size-3.5" aria-hidden="true" />
+            Accept
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="destructive"
+            disabled={busy}
+            onClick={() =>
+              void changeStatus(booking, "rejected", "Request rejected.")
+            }
+          >
+            <XCircle className="size-3.5" aria-hidden="true" />
+            Reject
           </Button>
         </div>
       )
     }
-    if (booking.status === "quote-accepted") {
+    if (booking.status === "accepted") {
       return (
         <Button
           type="button"
@@ -199,7 +159,7 @@ export default function TechnicianRequestsPage() {
           type="button"
           size="sm"
           disabled={busy}
-          onClick={() => setCompleting(booking)}
+          onClick={() => openComplete(booking)}
         >
           <CircleCheck className="size-3.5" aria-hidden="true" />
           Mark completed
@@ -225,7 +185,7 @@ export default function TechnicianRequestsPage() {
       <PageHeader
         eyebrow="Technician workspace"
         title="Service requests"
-        description="Send quotes for approved jobs, start work once the customer agrees and mark the job complete."
+        description="Accept or reject new jobs, track work in progress and set the final amount when you complete a repair."
       />
 
       <Panel
@@ -282,7 +242,7 @@ export default function TechnicianRequestsPage() {
             },
             {
               key: "amount",
-              header: "Base / quote",
+              header: "Base / final",
               cell: (booking) => (
                 <span className="tabular-nums">
                   {formatMoney(booking.basePrice)} /{" "}
@@ -351,65 +311,11 @@ export default function TechnicianRequestsPage() {
       </Panel>
 
       <Modal
-        open={Boolean(quoteTarget)}
-        onClose={() => setQuoteTarget(null)}
-        title={quoteTarget?.status === "quoted" ? "Revise quote" : "Send a price quote"}
-        description="The customer must accept this quote before you can start the work."
-        confirmLabel={busyId === quoteTarget?.id ? "Sending…" : "Send quote"}
-        busy={busyId === quoteTarget?.id}
-        onConfirm={sendQuote}
-      >
-        {quoteTarget ? (
-          <div className="space-y-4">
-            <div className="rounded-xl bg-muted/50 p-4 text-sm">
-              <p className="font-semibold">{quoteTarget.serviceTitle}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {quoteTarget.customerName} · {formatDate(quoteTarget.preferredDate)}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Base price: {formatMoney(quoteTarget.basePrice)}
-              </p>
-            </div>
-            <Field
-              id="quote-amount"
-              label="Quote amount (BDT)"
-              required
-              hint="This is the final amount the customer pays after completion."
-            >
-              <input
-                id="quote-amount"
-                type="number"
-                min="1"
-                step="0.01"
-                className={inputClass}
-                value={quoteAmount}
-                onChange={(event) => setQuoteAmount(event.target.value)}
-              />
-            </Field>
-            <Field
-              id="quote-note"
-              label="Note to customer"
-              hint="Optional — mention parts, labour and warranty. Max 500 characters."
-            >
-              <textarea
-                id="quote-note"
-                rows={3}
-                maxLength={500}
-                className={inputClass}
-                value={quoteNote}
-                onChange={(event) => setQuoteNote(event.target.value)}
-              />
-            </Field>
-          </div>
-        ) : null}
-      </Modal>
-
-      <Modal
         open={Boolean(completing)}
         onClose={() => setCompleting(null)}
         title="Mark job as completed"
-        description="The customer will be able to pay the agreed quote after completion."
-        confirmLabel="Complete job"
+        description="Set the final amount the customer will pay after the repair."
+        confirmLabel={busyId === completing?.id ? "Completing…" : "Complete job"}
         busy={busyId === completing?.id}
         onConfirm={completeRequest}
       >
@@ -420,13 +326,26 @@ export default function TechnicianRequestsPage() {
               <p className="mt-1 text-xs text-muted-foreground">
                 {completing.customerName} · {formatDate(completing.preferredDate)}
               </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Base price: {formatMoney(completing.basePrice)}
+              </p>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm">
-              <span className="font-medium">Agreed quote</span>
-              <span className="font-semibold tabular-nums text-primary">
-                {formatMoney(completing.finalAmount)}
-              </span>
-            </div>
+            <Field
+              id="final-amount"
+              label="Final amount (USD)"
+              required
+              hint="The customer will pay exactly this amount through Stripe."
+            >
+              <input
+                id="final-amount"
+                type="number"
+                min="1"
+                step="0.01"
+                className={inputClass}
+                value={finalAmount}
+                onChange={(event) => setFinalAmount(event.target.value)}
+              />
+            </Field>
           </div>
         ) : null}
       </Modal>

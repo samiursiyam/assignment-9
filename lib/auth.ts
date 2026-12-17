@@ -55,9 +55,11 @@ if (process.env.NODE_ENV !== "production") {
   globalForMongo.fixmateMongoClient = client
 }
 
-const db = client.db(DB_NAME)
+export const db = client.db(DB_NAME)
 
-const SIGNUP_ROLES = new Set(["customer", "technician"])
+// Admin sign-up is intentionally available on this deployment (requested by the
+// project owner). Keep the allow-list explicit so arbitrary roles are rejected.
+const SIGNUP_ROLES = new Set(["customer", "technician", "admin"])
 
 export const auth = betterAuth({
   secret:

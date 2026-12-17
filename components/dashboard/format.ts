@@ -1,9 +1,9 @@
-export function formatMoney(amount?: number | null, currency = "BDT") {
+export function formatMoney(amount?: number | null, currency = "USD") {
   const value = Number.isFinite(amount ?? NaN) ? Number(amount) : 0
   try {
-    return new Intl.NumberFormat("en-BD", {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: currency || "BDT",
+      currency: currency || "USD",
       maximumFractionDigits: 2,
     }).format(value)
   } catch {

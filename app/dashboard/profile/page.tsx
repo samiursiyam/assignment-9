@@ -14,13 +14,12 @@ import { RoleBadge } from "@/components/dashboard/status-badge"
 import { UploadField } from "@/components/dashboard/upload-field"
 import { errorMessage, formatDate } from "@/components/dashboard/format"
 import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth-client"
-import { API_BASE, api, apiFetch } from "@/lib/api"
+import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth-provider"
 import type { User } from "@/types"
 
 function ProfileForm({ user }: { user: User }) {
-  const { ensureToken } = useAuth()
+  const { ensureToken, refreshSession } = useAuth()
   const router = useRouter()
 
   const [form, setForm] = useState({
@@ -63,18 +62,18 @@ function ProfileForm({ user }: { user: User }) {
         image = uploaded.url
       }
 
-      await apiFetch(`${API_BASE}/users/profile`, {
-        method: "PATCH",
-        body: {
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          area: form.area.trim(),
-          bio: form.bio.trim(),
-          image,
-        },
+      await api.users.profile({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        area: form.area.trim(),
+        bio: form.bio.trim(),
+        image,
       })
 
-      await authClient.getSession()
+      // Refresh the BetterAuth session and the shared auth context together so
+      // the navbar, dashboard top bar and this page update without a reload.
+      await refreshSession()
+      setForm((previous) => ({ ...previous, image }))
       toast.success("Profile updated.")
       setFile(null)
       router.refresh()

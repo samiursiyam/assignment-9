@@ -54,10 +54,13 @@ export async function apiFetch<T>(
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>
 
   if (!response.ok) {
-    throw new ApiError(
-      typeof data.error === "string" ? data.error : "Something went wrong",
-      response.status,
-    )
+    const message =
+      typeof data.message === "string"
+        ? data.message
+        : typeof data.error === "string"
+          ? data.error
+          : "Something went wrong"
+    throw new ApiError(message, response.status)
   }
 
   return data as T
@@ -123,21 +126,13 @@ export const api = {
     cancel(id: string) {
       return apiFetch<Booking>(`/bookings/${id}/cancel`, { method: "PATCH" })
     },
-    updateStatus(id: string, payload: { status: string }) {
+    updateStatus(
+      id: string,
+      payload: { status: string; finalAmount?: number },
+    ) {
       return apiFetch<Booking>(`/bookings/${id}/status`, {
         method: "PATCH",
         body: payload,
-      })
-    },
-    quote(id: string, payload: { amount: number; note?: string }) {
-      return apiFetch<Booking>(`/bookings/${id}/quote`, {
-        method: "PATCH",
-        body: payload,
-      })
-    },
-    acceptQuote(id: string) {
-      return apiFetch<Booking>(`/bookings/${id}/quote/accept`, {
-        method: "PATCH",
       })
     },
   },
@@ -181,18 +176,16 @@ export const api = {
     bookings() {
       return apiFetch<Booking[]>("/admin/bookings")
     },
-    setBookingApproval(
-      id: string,
-      status: "approved" | "rejected",
-      reason?: string,
-    ) {
-      return apiFetch<Booking>(`/admin/bookings/${id}/approval`, {
-        method: "PATCH",
-        body: { status, reason },
-      })
-    },
     payments() {
       return apiFetch<PaymentRecord[]>("/admin/payments")
+    },
+  },
+  users: {
+    profile(payload: Record<string, unknown>) {
+      return apiFetch<User>("/users/profile", {
+        method: "PATCH",
+        body: payload,
+      })
     },
   },
   upload: {

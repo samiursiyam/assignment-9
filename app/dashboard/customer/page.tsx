@@ -67,7 +67,7 @@ export default function CustomerOverviewPage() {
           value={active}
           icon={CalendarCheck}
           tone="amber"
-          hint="Awaiting review, quote or work in progress"
+          hint="Requested, accepted or work in progress"
         />
         <StatCard
           label="Completed jobs"

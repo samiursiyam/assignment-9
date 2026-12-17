@@ -6,6 +6,7 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { api, ApiError } from "@/lib/api"
+import { useAuth } from "@/lib/auth-provider"
 
 type Result = {
   amount: number
@@ -14,6 +15,7 @@ type Result = {
 }
 
 export function PaymentResult() {
+  const { ensureToken, user, isPending } = useAuth()
   const searchParams = useSearchParams()
   const sessionId = searchParams.get("session_id")
   const [state, setState] = useState<"loading" | "success" | "error">(
@@ -23,13 +25,17 @@ export function PaymentResult() {
   const [message, setMessage] = useState(
     sessionId ? "" : "Missing payment session. Please check your bookings.",
   )
+  // Derived from the live session instead of being copied into state in an
+  // effect, so a returning visitor sees the sign-in prompt immediately.
+  const needsSignIn = Boolean(sessionId) && !isPending && !user
 
   useEffect(() => {
-    if (!sessionId) return
+    if (!sessionId || isPending || !user) return
 
     let cancelled = false
     async function verify() {
       try {
+        await ensureToken()
         const data = await api.payments.verify(sessionId!)
         if (!cancelled) {
           setResult(data)
@@ -50,9 +56,9 @@ export function PaymentResult() {
     return () => {
       cancelled = true
     }
-  }, [sessionId])
+  }, [sessionId, isPending, user, ensureToken])
 
-  if (state === "loading") {
+  if (!needsSignIn && state === "loading") {
     return (
       <div className="rounded-2xl border border-border bg-card p-10 text-center shadow-sm">
         <Loader2 className="mx-auto size-8 animate-spin text-teal-600" />
@@ -62,12 +68,22 @@ export function PaymentResult() {
     )
   }
 
-  if (state === "error") {
+  if (needsSignIn || state === "error") {
     return (
       <div className="rounded-2xl border border-border bg-card p-10 text-center shadow-sm">
         <XCircle className="mx-auto size-10 text-red-500" />
         <h1 className="mt-4 text-xl font-bold">Payment could not be verified</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {needsSignIn ? "Please sign in to view this payment receipt." : message}
+        </p>
+        {needsSignIn && (
+          <Link
+            href={`/sign-in?callbackUrl=${encodeURIComponent(`/payment/success?session_id=${sessionId ?? ""}`)}`}
+            className="mt-4 inline-block text-sm font-semibold text-teal-700 hover:underline"
+          >
+            Sign in to continue
+          </Link>
+        )}
         <Link
           href="/dashboard/customer/bookings"
           className="mt-6 inline-block rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"

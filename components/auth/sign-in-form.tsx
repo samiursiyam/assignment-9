@@ -80,7 +80,7 @@ export function SignInForm() {
     })
 
     // The session effect above performs the single dashboard navigation.
-    await refreshSession()
+    await refreshSession(data?.user as unknown as Parameters<typeof refreshSession>[0])
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

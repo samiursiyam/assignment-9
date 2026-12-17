@@ -44,7 +44,6 @@ export default function AdminOverviewPage() {
   const { users, services, bookings } = data
   const technicians = users.filter((user) => user.role === "technician").length
   const pending = services.filter((service) => service.approvalStatus === "pending")
-  const pendingRequests = bookings.filter((booking) => booking.status === "requested")
   const recentUsers = [...users]
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, 5)
@@ -54,7 +53,7 @@ export default function AdminOverviewPage() {
       <PageHeader
         eyebrow="Admin workspace"
         title="Platform overview"
-        description="Monitor growth, review the approval queue and keep bookings on track."
+        description="Monitor growth, review the approval queue and keep an eye on every job."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -80,11 +79,11 @@ export default function AdminOverviewPage() {
           hint="Listings awaiting your review"
         />
         <StatCard
-          label="Requests to review"
-          value={pendingRequests.length}
+          label="Total bookings"
+          value={bookings.length}
           icon={ClipboardList}
           tone="indigo"
-          hint="Customer bookings waiting for approval"
+          hint="Repair jobs across the platform"
         />
       </div>
 
@@ -181,9 +180,9 @@ export default function AdminOverviewPage() {
               </p>
             </div>
             <div className="rounded-xl bg-muted/45 p-4">
-              <p className="text-xs text-muted-foreground">Awaiting review</p>
+              <p className="text-xs text-muted-foreground">Accepted</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
-                {pendingRequests.length}
+                {bookings.filter((booking) => booking.status === "accepted").length}
               </p>
             </div>
           </div>

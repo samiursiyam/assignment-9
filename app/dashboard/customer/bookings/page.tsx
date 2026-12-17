@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import { CalendarDays, Check, CreditCard, XCircle } from "lucide-react"
+import { CalendarDays, CreditCard, XCircle } from "lucide-react"
 import { toast } from "sonner"
 
 import { BookingCard } from "@/components/dashboard/booking-card"
@@ -49,7 +49,6 @@ export default function CustomerBookingsPage() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const [payingId, setPayingId] = useState<string | null>(null)
-  const [acceptingId, setAcceptingId] = useState<string | null>(null)
 
   const visible = useMemo(
     () =>
@@ -71,19 +70,6 @@ export default function CustomerBookingsPage() {
       toast.error(errorMessage(reason))
     } finally {
       setCancelling(false)
-    }
-  }
-
-  const acceptQuote = async (booking: Booking) => {
-    setAcceptingId(booking.id)
-    try {
-      await api.bookings.acceptQuote(booking.id)
-      toast.success("Quote accepted. The technician can start work now.")
-      reload()
-    } catch (reason) {
-      toast.error(errorMessage(reason))
-    } finally {
-      setAcceptingId(null)
     }
   }
 
@@ -163,7 +149,7 @@ export default function CustomerBookingsPage() {
             },
             {
               key: "price",
-              header: "Base / quote",
+              header: "Base / final",
               cell: (booking) => (
                 <span className="tabular-nums">
                   {formatMoney(booking.basePrice)} /{" "}
@@ -188,17 +174,6 @@ export default function CustomerBookingsPage() {
               header: "Actions",
               cell: (booking) => (
                 <div className="flex flex-wrap items-center gap-2">
-                  {booking.status === "quoted" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={acceptingId === booking.id}
-                      onClick={() => void acceptQuote(booking)}
-                    >
-                      <Check className="size-3.5" aria-hidden="true" />
-                      {acceptingId === booking.id ? "Accepting…" : "Accept quote"}
-                    </Button>
-                  ) : null}
                   {CANCELLABLE_BOOKING_STATUSES.includes(booking.status) ? (
                     <Button
                       type="button"
@@ -266,19 +241,6 @@ export default function CustomerBookingsPage() {
               showTimeline
               actions={
                 <>
-                  {booking.status === "quoted" ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={acceptingId === booking.id}
-                      onClick={() => void acceptQuote(booking)}
-                    >
-                      <Check className="size-3.5" aria-hidden="true" />
-                      {acceptingId === booking.id
-                        ? "Accepting…"
-                        : `Accept ${formatMoney(booking.finalAmount)} quote`}
-                    </Button>
-                  ) : null}
                   {CANCELLABLE_BOOKING_STATUSES.includes(booking.status) ? (
                     <Button
                       type="button"

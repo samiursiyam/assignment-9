@@ -43,15 +43,21 @@ export default async function ServicesPage({
     ]),
   )
 
-  function pageHref(target: number) {
+  function servicesHref(next: { category?: string; page?: number }) {
     const query = new URLSearchParams()
     if (search) query.set("search", search)
-    if (category) query.set("category", category)
+    const nextCategory = next.category === undefined ? category : next.category
+    if (nextCategory) query.set("category", nextCategory)
     if (mode) query.set("mode", mode)
     if (sort && sort !== "newest") query.set("sort", sort)
+    const target = next.page ?? 1
     if (target > 1) query.set("page", String(target))
     const qs = query.toString()
     return `/services${qs ? `?${qs}` : ""}`
+  }
+
+  function pageHref(target: number) {
+    return servicesHref({ page: target })
   }
 
   return (
@@ -77,6 +83,7 @@ export default async function ServicesPage({
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]">
           <AutoSuggest
+            key={search}
             name="search"
             defaultValue={search}
             items={suggestions}
@@ -127,7 +134,7 @@ export default async function ServicesPage({
 
       <div className="mt-6 flex flex-wrap gap-2">
         <Link
-          href="/services"
+          href={servicesHref({ category: "" })}
           className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
             !category
               ? "border-teal-600 bg-teal-600 text-white"
@@ -139,7 +146,7 @@ export default async function ServicesPage({
         {CATEGORIES.map((item) => (
           <Link
             key={item}
-            href={`/services?category=${encodeURIComponent(item)}`}
+            href={servicesHref({ category: item })}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
               category === item
                 ? "border-teal-600 bg-teal-600 text-white"

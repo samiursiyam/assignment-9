@@ -21,7 +21,7 @@ type AuthContextValue = {
   isPending: boolean
   signingOut: boolean
   ensureToken: () => Promise<string | null>
-  refreshSession: () => Promise<User | null>
+  refreshSession: (fallbackUser?: User | null) => Promise<User | null>
   logout: () => Promise<void>
 }
 
@@ -29,57 +29,60 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data: session, isPending, refetch } = useSession()
-  const [sessionUser, setSessionUser] = useState<User | null>(null)
+  // `useSession` can briefly return a stale null right after sign-in/sign-up.
+  // Keep the user returned by refreshSession() as a fallback until the hook
+  // catches up, so the dashboard guard never bounces a freshly signed-in user
+  // back to /sign-in. The live session stays the source of truth.
+  const [fallbackUser, setFallbackUser] = useState<User | null>(null)
   const [token, setTokenState] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const router = useRouter()
 
-  const user = sessionUser ?? ((session?.user as User | undefined) ?? null)
-
-  useEffect(() => {
-    let cancelled = false
-    const nextUser = (session?.user as User | undefined) ?? null
-    queueMicrotask(() => {
-      if (cancelled) return
-      setSessionUser((current) =>
-        JSON.stringify(current) === JSON.stringify(nextUser) ? current : nextUser,
-      )
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [session])
+  const sessionUser = (session?.user as User | undefined) ?? null
+  const user = sessionUser ?? fallbackUser
 
   const ensureToken = useCallback(async () => {
+    async function requestToken() {
+      try {
+        // Session cookie is issued by this Next.js app, so request the JWT here.
+        const response = await fetch("/api/auth/token", {
+          credentials: "include",
+          cache: "no-store",
+        })
+        if (!response.ok) return null
+
+        const data = (await response.json()) as { token: string }
+        setToken(data.token)
+        setTokenState(data.token)
+        return data.token
+      } catch {
+        return null
+      }
+    }
+
     const existing = getToken()
     if (existing) {
       setTokenState(existing)
+      // Revalidate against the live session in the background. This replaces a
+      // stale local token without delaying navigation or requiring a reload.
+      void requestToken()
       return existing
     }
 
-    try {
-      // Session cookie is issued by this Next.js app, so request the JWT here.
-      const response = await fetch("/api/auth/token", {
-        credentials: "include",
-      })
-      if (!response.ok) return null
-
-      const data = (await response.json()) as { token: string }
-      setToken(data.token)
-      setTokenState(data.token)
-      return data.token
-    } catch {
-      return null
-    }
+    return requestToken()
   }, [])
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = useCallback(async (fallbackUser?: User | null) => {
     // Read the session directly so callers can navigate immediately after
-    // auth, without waiting for BetterAuth's deferred session signal.
+    // auth, without waiting for BetterAuth's deferred session signal. If the
+    // cookie has not been read yet, use the user returned by signIn/signUp.
     const response = await authClient.getSession()
-    const nextUser = (response.data?.user as unknown as User | undefined) ?? null
+    const nextUser =
+      (response.data?.user as unknown as User | undefined) ??
+      fallbackUser ??
+      null
 
-    setSessionUser(nextUser)
+    setFallbackUser(nextUser)
     await refetch()
 
     if (nextUser) {
@@ -116,6 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signOut()
     } finally {
+      setFallbackUser(null)
       clearToken()
       setTokenState(null)
       router.replace("/")
