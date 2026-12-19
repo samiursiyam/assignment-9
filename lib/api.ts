@@ -54,6 +54,12 @@ export async function apiFetch<T>(
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>
 
   if (!response.ok) {
+    // If the backend rejects a stale/rotated JWT, clear it so the next
+    // ensureToken() call can mint a fresh one from the active session.
+    if (typeof window !== "undefined" && response.status === 401 && auth) {
+      localStorage.removeItem("fixmate_token")
+    }
+
     const message =
       typeof data.message === "string"
         ? data.message

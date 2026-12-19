@@ -49,9 +49,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           credentials: "include",
           cache: "no-store",
         })
-        if (!response.ok) return null
+        if (!response.ok) {
+          // A stale/invalid local token (e.g. after env/secret rotation or a
+          // previous deployment mismatch) must not block protected API calls.
+          clearToken()
+          setTokenState(null)
+          return null
+        }
 
-        const data = (await response.json()) as { token: string }
+        const data = (await response.json()) as { token?: string }
+        if (!data?.token) {
+          clearToken()
+          setTokenState(null)
+          return null
+        }
         setToken(data.token)
         setTokenState(data.token)
         return data.token
@@ -63,10 +74,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const existing = getToken()
     if (existing) {
       setTokenState(existing)
-      // Revalidate against the live session in the background. This replaces a
-      // stale local token without delaying navigation or requiring a reload.
-      void requestToken()
-      return existing
+      // Revalidate and return a fresh token. Returning a stale local token can
+      // make dashboard requests fail with 401 in production after a secret/env
+      // change while public/session-only pages still appear to work.
+      const refreshed = await requestToken()
+      if (refreshed) return refreshed
+      // Refresh failed (session missing/secret mismatch/network issue). Drop the
+      // stale local token so protected requests do not keep failing with 401.
+      clearToken()
+      setTokenState(null)
+      return null
     }
 
     return requestToken()
