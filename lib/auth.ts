@@ -25,6 +25,49 @@ if (dnsServers?.length) {
 
 const DB_NAME = process.env.MONGODB_DB?.trim() || "FixNest"
 
+/**
+ * Better Auth runs inside this Next.js app. On Vercel the public host can be a
+ * preview URL, a custom domain or VERCEL_URL, so derive hosts from the request
+ * instead of pinning the server to a stale/private baseURL. This keeps session
+ * cookies, redirects and trusted-origin checks aligned with the deployed site.
+ */
+function allowedAuthHosts() {
+  const hosts = new Set<string>(["localhost", "*.vercel.app"])
+  const configuredUrls = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.CLIENT_URL,
+    process.env.VERCEL_URL,
+  ]
+
+  for (const value of configuredUrls) {
+    const trimmed = value?.trim()
+    if (!trimmed) continue
+
+    const candidate = trimmed.includes("://") ? trimmed : `https://${trimmed}`
+    try {
+      const url = new URL(candidate)
+      if (url.hostname) hosts.add(url.hostname)
+    } catch {
+      // Ignore malformed values; the remaining hosts still cover deployment.
+    }
+  }
+
+  return [...hosts]
+}
+
+function authFallbackUrl() {
+  const configured = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.CLIENT_URL,
+  ].find((value) => value?.trim())
+  if (configured?.trim()) return configured.trim()
+
+  const vercelUrl = process.env.VERCEL_URL?.trim()
+  return vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000"
+}
+
 function getMongoUri() {
   const explicit = process.env.MONGODB_URI?.trim()
   if (explicit) return explicit
@@ -66,10 +109,19 @@ export const auth = betterAuth({
     process.env.BETTER_AUTH_SECRET ||
     process.env.JWT_SECRET ||
     "dev-only-better-auth-secret-change-this-before-deployment",
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  baseURL: {
+    allowedHosts: allowedAuthHosts(),
+    fallback: authFallbackUrl(),
+  },
+  advanced: { trustedProxyHeaders: true },
   trustedOrigins: [
     process.env.CLIENT_URL,
     process.env.NEXT_PUBLIC_SITE_URL,
+    ...allowedAuthHosts().map((host) =>
+      host.startsWith("*") || host.includes("://")
+        ? host
+        : `${host.includes("localhost") ? "http" : "https"}://${host}`,
+    ),
     "http://localhost:3000",
   ].filter((value): value is string => Boolean(value)),
   database: mongodbAdapter(db, {

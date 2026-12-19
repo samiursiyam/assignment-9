@@ -30,7 +30,7 @@ export function Brand({
         >
           Fix
           <span className={light ? "text-teal-400" : "text-teal-600 dark:text-teal-400"}>
-            Mate
+            Mat
           </span>
         </span>
       )}

@@ -54,10 +54,13 @@ export async function apiFetch<T>(
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>
 
   if (!response.ok) {
-    // If the backend rejects a stale/rotated JWT, clear it so the next
-    // ensureToken() call can mint a fresh one from the active session.
+    // If the backend rejects a stale/rotated JWT, clear the actual key used by
+    // setToken() so the next ensureToken() call can mint a fresh one from the
+    // active session. The old "fixmate_token" key was never written by this
+    // client, so leaving it in place caused every dashboard request to keep
+    // sending the same rejected token in production.
     if (typeof window !== "undefined" && response.status === 401 && auth) {
-      localStorage.removeItem("fixmate_token")
+      clearToken()
     }
 
     const message =
