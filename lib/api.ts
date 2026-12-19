@@ -8,7 +8,7 @@ import type {
 } from "@/types"
 
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
+  process.env.NEXT_PUBLIC_API_URL ?? "https://assignmet9server.vercel.app/api"
 
 export class ApiError extends Error {
   status: number
