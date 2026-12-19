@@ -16,7 +16,7 @@ export function Brand({
     <Link
       href="/"
       className={cn("inline-flex items-center gap-2", className)}
-      aria-label="FixMate home"
+      aria-label="FixNest home"
     >
       <span className="flex size-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm shadow-teal-600/30">
         <Wrench className="size-5" strokeWidth={2.4} />

@@ -46,7 +46,7 @@ const testimonials = [
   {
     name: "Karim Sheikh",
     role: "Technician, Mirpur",
-    text: "FixMate gives me a proper storefront for my repair services and a clean list of incoming requests.",
+    text: "FixNest gives me a proper storefront for my repair services and a clean list of incoming requests.",
   },
   {
     name: "Nadia Islam",
@@ -185,7 +185,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              How FixMate Works
+              How FixNest Works
             </h2>
             <p className="mt-2 text-muted-foreground">
               Four simple steps from a broken device to a happy customer.
@@ -241,7 +241,7 @@ export default async function HomePage() {
           </div>
 
           <div className="rounded-2xl bg-slate-900 p-8 text-white">
-            <h2 className="text-2xl font-bold">Why Choose FixMate?</h2>
+            <h2 className="text-2xl font-bold">Why Choose FixNest?</h2>
             <p className="mt-2 text-sm text-slate-300">
               Built around trust, not advance payments.
             </p>

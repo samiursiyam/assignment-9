@@ -43,7 +43,7 @@ export function SiteFooter() {
               href="https://x.com"
               target="_blank"
               rel="noreferrer"
-              aria-label="FixMate on X"
+              aria-label="FixNest on X"
               className="flex size-9 items-center justify-center rounded-lg border border-white/10 hover:bg-white/10"
             >
               <XIcon />
@@ -52,7 +52,7 @@ export function SiteFooter() {
               href="https://facebook.com"
               target="_blank"
               rel="noreferrer"
-              aria-label="FixMate on Facebook"
+              aria-label="FixNest on Facebook"
               className="flex size-9 items-center justify-center rounded-lg border border-white/10 hover:bg-white/10"
             >
               <FacebookIcon />
@@ -61,7 +61,7 @@ export function SiteFooter() {
               href="https://instagram.com"
               target="_blank"
               rel="noreferrer"
-              aria-label="FixMate on Instagram"
+              aria-label="FixNest on Instagram"
               className="flex size-9 items-center justify-center rounded-lg border border-white/10 hover:bg-white/10"
             >
               <InstagramIcon />
@@ -116,7 +116,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
             <li className="flex items-start gap-2">
               <Mail className="mt-0.5 size-4 shrink-0 text-teal-400" />
-              hello@fixmate.example
+              hello@FixNest.example
             </li>
             <li className="flex items-start gap-2">
               <Phone className="mt-0.5 size-4 shrink-0 text-teal-400" />
@@ -131,7 +131,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10 py-5 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} FixMate. All rights reserved. Pay after the
+        © {new Date().getFullYear()} FixNest. All rights reserved. Pay after the
         job is done.
       </div>
     </footer>

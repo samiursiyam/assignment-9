@@ -56,7 +56,7 @@ export function SignUpForm() {
       }
 
       toast.success("Account created!", {
-        description: "Welcome to FixMate.",
+        description: "Welcome to FixNest.",
       })
 
       const refreshedUser = await refreshSession(
@@ -74,7 +74,7 @@ export function SignUpForm() {
     <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-sm">
       <h1 className="text-2xl font-bold tracking-tight">Create your account</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Join FixMate as a customer, a technician, or an administrator.
+        Join FixNest as a customer, a technician, or an administrator.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>

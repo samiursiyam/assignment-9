@@ -20,7 +20,7 @@ const dashboardPath: Record<Role, string> = {
 
 const DEMO_ACCOUNTS: Array<{ label: string; email: string; password: string; role: Role }> = [
   { label: "Admin", email: "admin@gmail.com", password: "123456", role: "admin" },
-  { label: "Technician", email: "rahim@fixmate.com", password: "123456", role: "technician" },
+  { label: "Technician", email: "rahim@FixNest.com", password: "123456", role: "technician" },
   { label: "Customer", email: "customer@gmail.com", password: "123456", role: "customer" },
 ]
 
@@ -204,7 +204,7 @@ export function SignInForm() {
       </div>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        New to FixMate?{" "}
+        New to FixNest?{" "}
         <Link href="/sign-up" className="font-semibold text-teal-700 hover:underline">
           Create an account
         </Link>

@@ -101,7 +101,7 @@ export function PaymentResult() {
       </span>
       <h1 className="mt-5 text-2xl font-bold">Payment successful!</h1>
       <p className="mt-2 text-muted-foreground">
-        Your repair is paid. Thank you for using FixMate.
+        Your repair is paid. Thank you for using FixNest.
       </p>
       <dl className="mx-auto mt-7 max-w-sm space-y-3 text-left text-sm">
         <div className="flex justify-between gap-4 rounded-lg bg-muted/60 px-4 py-3">

@@ -142,7 +142,7 @@ export default async function ServiceDetailsPage({
             </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               {service.technicianBio ||
-                "Verified repair technician on FixMate, experienced with this category of service."}
+                "Verified repair technician on FixNest, experienced with this category of service."}
             </p>
           </div>
         </aside>

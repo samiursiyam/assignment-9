@@ -31,7 +31,7 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { body, auth = true, headers, ...rest } = options
   const token =
-    typeof window === "undefined" ? null : localStorage.getItem("fixmate_token")
+    typeof window === "undefined" ? null : localStorage.getItem("FixNest_token")
 
   const isForm = body instanceof FormData
   const requestBody =
@@ -190,7 +190,7 @@ export const api = {
   },
   upload: {
     image(file: File) {
-      const token = localStorage.getItem("fixmate_token")
+      const token = localStorage.getItem("FixNest_token")
       const form = new FormData()
       form.append("image", file)
       return apiFetch<{ url: string }>("/uploads/image", {
@@ -204,13 +204,13 @@ export const api = {
 
 export function getToken() {
   if (typeof window === "undefined") return null
-  return localStorage.getItem("fixmate_token")
+  return localStorage.getItem("FixNest_token")
 }
 
 export function setToken(token: string) {
-  localStorage.setItem("fixmate_token", token)
+  localStorage.setItem("FixNest_token", token)
 }
 
 export function clearToken() {
-  localStorage.removeItem("fixmate_token")
+  localStorage.removeItem("FixNest_token")
 }

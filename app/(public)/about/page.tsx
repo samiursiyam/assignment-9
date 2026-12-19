@@ -63,7 +63,7 @@ export default function AboutPage() {
             Repairs without the guesswork
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            FixMate connects people who need a repair with skilled technicians
+            FixNest connects people who need a repair with skilled technicians
             who can do it — with a clear job status and payment only after
             completion.
           </p>
@@ -102,7 +102,7 @@ export default function AboutPage() {
               Built on trust
             </h2>
             <p className="mt-3 leading-relaxed text-muted-foreground">
-              Handing over a device can feel risky. FixMate makes the process
+              Handing over a device can feel risky. FixNest makes the process
               visible: you know who is fixing it, what stage the job is at, and
               exactly what you will pay — after the work is done.
             </p>

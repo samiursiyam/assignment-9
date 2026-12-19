@@ -87,7 +87,7 @@ export default function AdminUsersPage() {
       <PageHeader
         eyebrow="Admin workspace"
         title="Users"
-        description="Manage access levels for everyone on FixMate. Your own role is locked."
+        description="Manage access levels for everyone on FixNest. Your own role is locked."
       />
 
       <Panel

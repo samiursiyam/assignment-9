@@ -23,7 +23,7 @@ if (dnsServers?.length) {
  * .env, so a session created here is readable by either service.
  */
 
-const DB_NAME = process.env.MONGODB_DB?.trim() || "fixmate"
+const DB_NAME = process.env.MONGODB_DB?.trim() || "FixNest"
 
 function getMongoUri() {
   const explicit = process.env.MONGODB_URI?.trim()
@@ -46,13 +46,13 @@ function getMongoUri() {
 }
 
 const globalForMongo = globalThis as unknown as {
-  fixmateMongoClient?: MongoClient
+  FixNestMongoClient?: MongoClient
 }
 
 const client =
-  globalForMongo.fixmateMongoClient ?? new MongoClient(getMongoUri())
+  globalForMongo.FixNestMongoClient ?? new MongoClient(getMongoUri())
 if (process.env.NODE_ENV !== "production") {
-  globalForMongo.fixmateMongoClient = client
+  globalForMongo.FixNestMongoClient = client
 }
 
 export const db = client.db(DB_NAME)

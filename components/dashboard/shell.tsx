@@ -222,7 +222,7 @@ function Topbar({ role, onOpenMenu }: { role: Role; onOpenMenu: () => void }) {
         </Button>
         <div className="min-w-0">
           <p className="text-[0.65rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
-            FixMate workspace
+            FixNest workspace
           </p>
           <p className="truncate text-sm font-semibold">{active?.label ?? "Dashboard"}</p>
         </div>
@@ -290,7 +290,7 @@ export function DashboardShell({
               <Wrench className="size-4.5" aria-hidden="true" />
             </span>
             <div className={cn("min-w-0", collapsed && "lg:hidden")}>
-              <p className="truncate text-sm font-semibold tracking-tight">FixMate</p>
+              <p className="truncate text-sm font-semibold tracking-tight">FixNest</p>
               <p className="text-[0.65rem] text-muted-foreground">Service dashboard</p>
             </div>
           </div>
