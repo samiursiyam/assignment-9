@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -14,7 +13,6 @@ const fieldClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
 export function SignUpForm() {
-  const router = useRouter()
   const { refreshSession } = useAuth()
   const [role, setRole] = useState<"customer" | "technician" | "admin">("customer")
   const [form, setForm] = useState({ name: "", email: "", password: "" })
@@ -62,7 +60,7 @@ export function SignUpForm() {
       const refreshedUser = await refreshSession(
         data?.user as unknown as Parameters<typeof refreshSession>[0],
       )
-      router.replace(`/dashboard/${refreshedUser?.role ?? role}`)
+      window.location.replace(`/dashboard/${refreshedUser?.role ?? role}`)
     } catch {
       toast.error("Something went wrong. Please try again.")
     } finally {

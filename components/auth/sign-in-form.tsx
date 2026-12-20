@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
@@ -27,7 +27,6 @@ const DEMO_ACCOUNTS: Array<{ label: string; email: string; password: string; rol
 ]
 
 export function SignInForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const { user, isPending, refreshSession } = useAuth()
   const [email, setEmail] = useState("")
@@ -53,8 +52,12 @@ export function SignInForm() {
 
     if (redirecting.current) return
     redirecting.current = true
-    router.replace(callbackUrl ?? dashboardPath[user.role ?? "customer"])
-  }, [isPending, user, callbackUrl, router])
+    // Use a full document navigation after auth so the dashboard starts with
+    // the new session cookie and token instead of stale client router state.
+    window.location.replace(
+      callbackUrl ?? dashboardPath[user.role ?? "customer"],
+    )
+  }, [isPending, user, callbackUrl])
 
   function validate() {
     const next: Record<string, string> = {}

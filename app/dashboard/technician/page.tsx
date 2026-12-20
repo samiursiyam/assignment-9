@@ -9,6 +9,7 @@ import {
   Clock3,
   Inbox,
   PlusCircle,
+  Wallet,
   Wrench,
 } from "lucide-react"
 
@@ -22,6 +23,7 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { Panel } from "@/components/dashboard/panel"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { useAsyncData } from "@/components/dashboard/use-async-data"
+import { formatMoney } from "@/components/dashboard/format"
 import { useAuth } from "@/lib/auth-provider"
 import { api } from "@/lib/api"
 
@@ -47,6 +49,11 @@ export default function TechnicianOverviewPage() {
   ).length
   const requests = bookings.filter((booking) => booking.status === "requested").length
   const accepted = bookings.filter((booking) => booking.status === "accepted").length
+  const paidBookings = bookings.filter((booking) => booking.paymentStatus === "paid")
+  const totalIncome = paidBookings.reduce(
+    (sum, booking) => sum + (Number(booking.finalAmount) || 0),
+    0,
+  )
 
   return (
     <div className="space-y-6">
@@ -62,7 +69,7 @@ export default function TechnicianOverviewPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total services"
           value={services.length}
@@ -83,6 +90,13 @@ export default function TechnicianOverviewPage() {
           icon={Inbox}
           tone="amber"
           hint="Waiting for your response"
+        />
+        <StatCard
+          label="Total income"
+          value={formatMoney(totalIncome)}
+          icon={Wallet}
+          tone="emerald"
+          hint={`From ${paidBookings.length} paid job${paidBookings.length === 1 ? "" : "s"}`}
         />
       </div>
 
